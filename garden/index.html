@@ -50,11 +50,11 @@
     <p class="ar" lang="ar" dir="rtl">حديقة الأرقام</p>
     <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
     <p id="status">Loading 0%</p>
-    <p class="hint">Best in portrait &middot; Beta 0.3</p>
+    <p class="hint">Best in portrait &middot; Beta 0.5</p>
   </div>
 </div>
 
-<script src="Build/loader.js?v=0.3"></script>
+<script src="Build/loader.js?v=0.5"></script>
 <script>
   (function () {
     var canvas = document.getElementById("unity-canvas");
@@ -72,9 +72,9 @@
     document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     if (typeof createUnityInstance !== "function") { fail("The game files did not load. Reload the page to try again."); return; }
     createUnityInstance(canvas, {
-      dataUrl: "Build/data.gz.wasm?v=0.3",
-      frameworkUrl: "Build/framework.gz.wasm?v=0.3",
-      codeUrl: "Build/code.gz.wasm?v=0.3",
+      dataUrl: "Build/data.gz.wasm?v=0.5",
+      frameworkUrl: "Build/framework.gz.wasm?v=0.5",
+      codeUrl: "Build/code.gz.wasm?v=0.5",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Ahmad",
       productName: "Number Garden",
