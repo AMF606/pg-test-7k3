@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Number Garden (Beta)</title><meta name="description" content="Number Garden beta: understand multiplication and division by planting equal rows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap">
+<style>
+  /* One full-screen portrait stage; a calm loading card over it until the game runs. */
+  :root {
+    --bg: #ecf3ec;
+    --ink: #404856;
+    --muted: #7e8692;
+    --green: #7aac54;
+    --green-deep: #5b8a3e;
+    --soil: #8c6a4a;
+    --alarm: #c0503a;
+    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+  }
+  html, body { height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #stage { position: relative; height: 100%; width: 100%; margin: 0 auto; background: var(--bg); }
+  #unity-canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; background: var(--bg); }
+  #loader {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--bg); text-align: center; transition: opacity 0.4s ease;
+  }
+  #loader.done { opacity: 0; pointer-events: none; }
+  .bed { display: grid; grid-template-columns: repeat(4, 22px); gap: 10px; padding: 14px 16px; background: var(--soil); border-radius: 14px; }
+  .bed i { width: 22px; height: 22px; border-radius: 50%; background: var(--green); box-shadow: inset 0 -4px 0 var(--green-deep); animation: grow 1.6s ease-in-out infinite; }
+  .bed i:nth-child(4n+2) { animation-delay: 0.1s; } .bed i:nth-child(4n+3) { animation-delay: 0.2s; } .bed i:nth-child(4n) { animation-delay: 0.3s; }
+  @keyframes grow { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.8); } }
+  h1 { font-weight: 800; font-size: clamp(36px, 11vw, 56px); margin: 0; color: var(--ink); text-wrap: balance; }
+  .ar { font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 22px; font-weight: 700; margin: -10px 0 0; color: var(--ink); }
+  .bar { width: min(280px, 80%); height: 14px; border-radius: 7px; background: rgba(64, 72, 86, 0.1); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; background: var(--green); border-radius: 7px; }
+  #status { margin: 0; font-weight: 800; font-size: 14px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  #status.ready { color: var(--ink); font-size: 18px; letter-spacing: 0.12em; animation: pulse 1.2s ease-in-out infinite; cursor: pointer; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+  #status.err { color: var(--alarm); text-transform: none; letter-spacing: 0; max-width: 32ch; }
+  .hint { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; margin: 0; font-size: 13px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .bed i { animation: none; } }
+</style>
+
+<div id="stage">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loader">
+    <div class="bed" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Number Garden</h1>
+    <p class="ar" lang="ar" dir="rtl">حديقة الأرقام</p>
+    <div class="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+    <p id="status">Loading 0%</p>
+    <p class="hint">Best in portrait &middot; Beta 0.3</p>
+  </div>
+</div>
+
+<script src="Build/loader.js?v=0.3"></script>
+<script>
+  (function () {
+    var canvas = document.getElementById("unity-canvas");
+    var loader = document.getElementById("loader");
+    var fill = document.getElementById("fill");
+    var status = document.getElementById("status");
+    var bar = loader.querySelector(".bar");
+    function fail(msg) { status.textContent = msg; status.className = "err"; }
+    // no page scrolling or zooming while playing
+    document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+    document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
+    var lastEnd = 0;
+    document.addEventListener("touchend", function (e) { var now = Date.now(); if (now - lastEnd < 350) e.preventDefault(); lastEnd = now; }, { passive: false });
+    document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    if (typeof createUnityInstance !== "function") { fail("The game files did not load. Reload the page to try again."); return; }
+    createUnityInstance(canvas, {
+      dataUrl: "Build/data.gz.wasm?v=0.3",
+      frameworkUrl: "Build/framework.gz.wasm?v=0.3",
+      codeUrl: "Build/code.gz.wasm?v=0.3",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Ahmad",
+      productName: "Number Garden",
+      productVersion: "0.1",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      matchWebGLToCanvasSize: true,
+      showBanner: function (msg, type) { if (type === "error") fail(msg); else console.warn(msg); }
+    }, function (p) {
+      var pct = p >= 0.9 ? 100 : Math.round(p / 0.9 * 100);
+      fill.style.width = pct + "%";
+      bar.setAttribute("aria-valuenow", pct);
+      status.textContent = pct < 100 ? "Loading " + pct + "%" : "Starting";
+    }).then(function () {
+      // "Tap to start": the tap gives the game focus and unlocks sound (iOS); it never reaches the game underneath.
+      status.textContent = "Tap to start";
+      status.classList.add("ready");
+      bar.hidden = true;
+      var started = false;
+      function start(e) {
+        if (started) return;
+        started = true;
+        if (e) e.preventDefault();
+        canvas.focus();
+        loader.classList.add("done");
+        setTimeout(function () { loader.hidden = true; }, 500);
+      }
+      ["pointerdown", "mousedown", "touchstart", "pointerup", "mouseup", "click"].forEach(function (t) {
+        loader.addEventListener(t, function (e) { e.stopPropagation(); if (t !== "touchstart") e.preventDefault(); }, { passive: false });
+      });
+      loader.addEventListener("pointerup", start);
+      loader.addEventListener("touchend", function (e) { e.stopPropagation(); start(e); }, { passive: false });
+      document.addEventListener("keydown", start, { once: true });
+    }).catch(function (err) { fail("The game could not start on this browser: " + (err && err.message ? err.message : err)); });
+  })();
+</script>
