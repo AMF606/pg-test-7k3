@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbf1da">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>مخبز البطّة</title>
+<style>
+:root{--ink:#392e28;--soft:#6f5844;--green:#28574b;--paper:#fffaf0;--cream:#fbf1da;--yellow:#ffdc84;--edge:#d6bb93;--good:#2f8a55;--glow:#ffd34d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#efe4c9;touch-action:manipulation}
+body{font-family:Tahoma,"Geeza Pro","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+#app{position:relative;max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--cream);overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px)}
+.awning{flex:none;height:14px;background:repeating-linear-gradient(90deg,#b9503b 0 26px,#fff2cb 26px 52px);border-bottom:2px solid #ba9d75}
+
+/* order card */
+.top{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 12px 6px}
+.duck{width:74px;flex:none;transform-origin:50% 100%;animation:bob 3s ease-in-out infinite}
+.duck.happy{animation:hop .5s ease-out 2}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-1deg)}}
+@keyframes hop{40%{transform:translateY(-14px) rotate(4deg)}}
+.ticket{flex:1;min-width:0;position:relative;background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:9px 12px 9px 46px;box-shadow:0 3px 0 #d5bb912e;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.ticket:before{content:"";position:absolute;right:-7px;bottom:22px;width:12px;height:12px;background:var(--paper);border-top:1px solid var(--edge);border-right:1px solid var(--edge);transform:rotate(45deg)}
+#say{font-size:clamp(17px,4.8vw,21px);font-weight:800;line-height:1.45}
+#sub{font-size:clamp(13px,3.7vw,15px);color:var(--soft);font-weight:700;margin-top:2px;line-height:1.4}
+#sub:empty{display:none}
+.listen{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:#f1e4cb;display:grid;place-items:center}
+.listen svg{width:20px;height:20px}
+.listen.talking{background:var(--yellow)}
+.dots{flex:none;display:flex;justify-content:center;gap:6px;padding:0 0 6px;direction:rtl}
+.dot{width:22px;height:7px;border-radius:4px;background:#e6d6b6}.dot.done{background:#c98d45}.dot.now{background:var(--green)}
+
+/* scene */
+.scene{position:relative;flex:1;min-height:0;background:#e9dbc6 url(art/counter.png) center top/cover;display:flex;flex-direction:column;justify-content:center;padding:10px 10px 6px;overflow:hidden}
+.card{align-self:center;background:var(--paper);border:1px solid var(--edge);border-radius:18px;padding:2px 22px;margin-bottom:8px;font-size:clamp(34px,10vw,46px);font-weight:900;direction:ltr;box-shadow:0 4px 0 #0000000f}
+.card[hidden]{display:none}
+.eqf{display:inline-flex;direction:ltr;gap:.28em;align-items:baseline;justify-content:center}
+.card .eqf span:nth-child(1){color:#a64b36}.card .eqf span:nth-child(3){color:var(--green)}
+.grid{display:grid;gap:8px 10px;align-content:center;justify-content:center;width:100%;margin:0 auto}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.cust{width:38%;max-width:44px;margin-bottom:-6px;z-index:1;transition:transform .2s}
+.cust[hidden]{display:none}
+.cust.react{animation:jump .6s ease-out}
+@keyframes jump{40%{transform:translateY(-14px) scale(1.15)}}
+.thx{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid #f2b632;border-radius:12px;padding:0 8px;font-weight:900;font-size:15px;color:#a3561c;white-space:nowrap;z-index:3;animation:pop .35s}
+.duck.nod{animation:nodd .35s ease-out}
+@keyframes nodd{40%{transform:translateY(-6px) rotate(-4deg)}}
+.grid.eat .ck{transform:scale(0) rotate(90deg);transition:transform .7s ease-in}
+.dots .tray{width:34px;height:20px;border-radius:6px;background:#efe2c6;border:2px dashed #d3b98d;display:grid;place-items:center}
+.dots .tray.now{border-style:solid;border-color:var(--green)}
+.dots .tray.full{background:#e8c991;border:2px solid #b88d65;animation:pop .4s}
+.dots .tray img{width:18px;height:18px}
+.box{position:relative;width:100%;aspect-ratio:586/296;background:url(art/box.png) center/100% 100% no-repeat;cursor:pointer}
+.box.notice{filter:drop-shadow(0 0 0 #b0602f) drop-shadow(0 0 5px #e08a3a)}
+.box.tap{animation:press .18s}
+@keyframes press{50%{transform:scale(.95)}}
+.inside{position:absolute;inset:17% 10% 22% 10%;display:grid;align-items:center;justify-items:center;gap:2px;direction:rtl}
+.ck{width:100%;max-width:46px;aspect-ratio:1;position:relative}
+.ck img{width:100%;height:100%}
+.ck.new{animation:arrive .28s ease-out}
+.ck.lit{animation:lit .4s ease-out;filter:drop-shadow(0 0 6px var(--glow))}
+.ck.on{filter:drop-shadow(0 0 5px var(--glow)) brightness(1.08)}
+.ck.ring{border:2px dashed #b08a5c99;border-radius:50%;max-width:34px}
+@keyframes arrive{from{transform:translateY(-16px) scale(.6);opacity:.3}}
+@keyframes lit{50%{transform:scale(1.3) translateY(-4px)}}
+.lid{position:absolute;inset:4% 2% 10%;border-radius:12px;background:repeating-linear-gradient(90deg,#d9a866 0 14px,#cf9c58 14px 28px);border:3px solid #a8743d;display:grid;place-items:center;transition:transform .4s,opacity .4s}
+.lid span{background:var(--paper);border-radius:12px;padding:0 10px;font-weight:900;font-size:clamp(16px,5vw,24px);color:#a64b36}
+.lid.q span{color:var(--soft)}
+.lid.open{transform:translateY(-60%) rotate(-10deg);opacity:0;pointer-events:none}
+.table{position:relative;width:86%;aspect-ratio:1.7;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fff6e8 55%,#ead2b4);border:3px solid #b98d6c;box-shadow:0 5px 0 #b98d6c55}
+.table .inside{inset:16% 18% 20%}
+.tag{margin-top:3px;background:var(--paper);border:1px solid var(--edge);border-radius:12px;min-width:34px;padding:0 8px;text-align:center;font-weight:900;font-size:clamp(14px,4.2vw,18px);color:var(--soft)}
+.tag.ok{color:var(--good);border-color:#9cc9a8}
+.tag[hidden]{visibility:hidden;display:block}
+.strip{align-self:center;margin-top:8px;background:#dfeddd;border:1px solid #b7d1b7;border-radius:14px;padding:6px 14px;text-align:center;color:var(--green);animation:pop .35s}
+.strip[hidden]{display:none}
+.strip .m{font-size:clamp(20px,6vw,28px);font-weight:900;direction:ltr;unicode-bidi:isolate;display:block;white-space:nowrap}
+.strip .m.small{font-size:clamp(16px,4.6vw,20px);color:#446448}
+.strip .r{font-size:14px;font-weight:700;color:#3f5e44}
+.count{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:var(--yellow);border-radius:50%;width:56px;height:56px;display:grid;place-items:center;font-size:28px;font-weight:900;box-shadow:0 4px 0 #d0a348;z-index:4}
+.count[hidden]{display:none}
+.count.b{animation:pop .25s}
+@keyframes pop{50%{transform:translateX(var(--tx,0)) scale(1.2)}}
+.count.b{--tx:-50%}
+
+/* bottom */
+.bottom{flex:none;min-height:124px;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--cream);border-top:3px solid #b88d65;direction:rtl;flex-wrap:wrap}
+.btn{min-height:58px;border-radius:16px;padding:0 22px;font-weight:900;font-size:20px;background:var(--green);color:#fff9e9;box-shadow:0 4px 0 #16392f}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.go{background:#e0892e;box-shadow:0 4px 0 #a85f17}
+.btn.ready{animation:breathe 1.3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.btn.minor{background:#eee1c8;color:#594330;box-shadow:0 3px 0 #cdb58c;font-size:16px;min-height:48px}
+.src{display:flex;align-items:center;gap:6px;min-height:58px;padding:0 14px;border-radius:30px;background:#f4e5ca;border:2px solid #d7b789;font-weight:900;font-size:18px;color:#694d30}
+.src img{width:40px;height:40px}
+.src.empty{opacity:.45}
+.src.tap{animation:press .18s}
+.num{width:84px;height:84px;border-radius:50%;background:var(--yellow);border:2px solid #d0a348;box-shadow:0 5px 0 #bf9350;font-size:34px;font-weight:900;color:#4f381e;transition:transform .2s,opacity .2s}
+.num:active{transform:scale(.94)}
+.num.gone{opacity:.3;transform:scale(.8);pointer-events:none}
+.num.glow{background:#fff3c4;animation:breathe 1s ease-in-out infinite}
+.hand{position:absolute;font-size:40px;pointer-events:none;z-index:6;animation:point 1s ease-in-out infinite;display:none}
+.hand.show{display:block}
+@keyframes point{50%{transform:translateY(-8px)}}
+
+/* start / end overlays */
+.over{position:absolute;inset:0;z-index:20;background:#fbf1daf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.over[hidden]{display:none}
+.over h1{margin:0;font-size:32px;color:#653b2a}
+.over p{margin:0;font-size:18px;color:var(--soft);font-weight:700;line-height:1.6}
+.over .bigduck{width:150px;animation:bob 3s ease-in-out infinite}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;max-width:340px}
+.menu div{background:var(--paper);border:1px solid var(--edge);border-radius:10px;padding:4px 6px;font-weight:900;font-size:17px;direction:ltr;color:#b7a58a}
+.menu div.seen{color:var(--ink)}.menu div.known{color:var(--good);border-color:#9cc9a8;background:#eef7ef}
+.crumb{position:absolute;top:-30px;width:26px;height:26px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(400deg)}}
+.ver{position:absolute;left:8px;bottom:calc(4px + env(safe-area-inset-bottom,0px));font-size:10px;color:#8a7a62;direction:ltr;z-index:2}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="awning"></div>
+ <div class="top">
+  <img class="duck" id="duck" src="art/duck.png" alt="">
+  <div class="ticket">
+   <div id="say"></div><div id="sub"></div>
+   <button class="listen" id="listen" aria-label="اسمع"><svg viewBox="0 0 24 24" fill="none" stroke="#594330" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13"/></svg></button>
+  </div>
+ </div>
+ <div class="dots" id="dots"></div>
+ <div class="scene" id="scene">
+  <div class="count" id="count" hidden>٠</div>
+  <div class="card" id="card" hidden></div>
+  <div class="grid" id="grid"></div>
+  <div class="strip" id="strip" hidden></div>
+  <div class="hand" id="hand">👆</div>
+ </div>
+ <div class="bottom" id="bottom"></div>
+ <div class="over" id="start">
+  <img class="bigduck" src="art/duck.png" alt="">
+  <h1>مخبز البطّة</h1>
+  <p>نجهّز طلبات الزبائن، ونتعلّم جدول ٢.</p>
+  <div id="startBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div>
+ </div>
+ <div class="over" id="end" hidden></div>
+ <div class="ver">Bakery 0.11</div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// ---------------- setup ----------------
+const P = new URLSearchParams(location.search);
+const S = 2;                                   // pieces in each box = the table (only ×2 is built so far)
+const DAY = Math.floor(Date.now() / 864e5) + (parseInt(P.get('day') || '0', 10) || 0);   // ?day=N tests later days
+const AUTO = P.get('auto');                    // ?auto=1 plays itself (testing)
+const $ = id => document.getElementById(id);
+const EN = P.get('lang') === 'en';            // ?lang=en → English, Western digits, left to right
+const L = (a, e) => EN ? e : a;
+const ar = v => EN ? String(v) : String(v).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// Eastern digits are "Arabic numbers" to the browser, so "٢ + ٢ = ٤" would flip; left-to-right marks keep the order
+const eq = s => '‎' + String(s).replace(/ /g, '‎ ‎') + '‎';
+// safest: every token is its own box in a left-to-right flex row, so no text-direction rule can flip it
+function eqNode(s, cls){
+  const row = document.createElement('span'); row.className = 'eqf' + (cls ? ' ' + cls : '');
+  String(s).split(' ').forEach(t => { const k = document.createElement('span'); k.textContent = t; row.append(k); });
+  return row;
+}
+const word = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? ar(n) + ' ' + few : ar(n) + ' ' + many;
+const enW = (n, one, many) => n === 1 ? 'one ' + one : n + ' ' + many;
+const pieces = n => EN ? enW(n, 'cookie', 'cookies') : word(n, 'قطعة واحدة', 'قطعتان', 'قطع', 'قطعة');
+const piecesAcc = n => EN ? enW(n, 'cookie', 'cookies') : word(n, 'قطعة واحدة', 'قطعتين', 'قطع', 'قطعة');
+const boxesW = n => EN ? enW(n, 'box', 'boxes') : word(n, 'علبة واحدة', 'علبتان', 'علب', 'علبة');
+const tablesW = n => word(n, 'طاولة واحدة', 'طاولتان', 'طاولات', 'طاولة');
+if (EN) { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const cookieImg = () => { const i = el('img'); i.src = 'art/cookie.png'; i.alt = ''; return i; };
+
+// ---------------- sound + voice ----------------
+let ac = null;
+function audio(){ try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function tone(f, dur, type, vol, delay){
+  if (!ac) return; const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.25, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .05, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .03);
+}
+const sPut = () => tone(520, .1, 'sine', .05), sTake = () => tone(380, .09, 'triangle', .04);
+const sTick = i => tone(392 * Math.pow(2, i / 12), .14, 'triangle', .04);
+const sWin = () => { tone(660, .25, 'sine', .05); tone(990, .35, 'sine', .045, .12); };
+let voice = null, sayText = '';
+function pickVoice(){ try { const v = speechSynthesis.getVoices(); voice = EN ? (v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null) : (v.find(x => /^ar[-_]SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null); } catch (e) {} }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } else $('listen').hidden = true;
+function speak(){
+  if (!('speechSynthesis' in window) || !sayText || AUTO) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(sayText); u.lang = L('ar-SA', 'en-US'); u.rate = .9; if (voice) u.voice = voice;
+    u.onstart = () => $('listen').classList.add('talking'); u.onend = u.onerror = () => $('listen').classList.remove('talking');
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+$('listen').addEventListener('click', () => { audio(); speak(); });
+function say(main, sub){ $('say').textContent = main; $('sub').textContent = sub || ''; sayText = main + (sub ? '. ' + sub : ''); if (started) speak(); }
+
+// ---------------- progress across days ----------------
+const KEY = 'ng-bakery-v1';
+let store = {}; try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+const T = store['t' + S] || (store['t' + S] = { understood: false, facts: {} });
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+function fact(n){ return T.facts[n] || (T.facts[n] = { days: [], fast: [], wrong: 0 }); }
+function mark(n, ok, ms){
+  const f = fact(n); if (!f.days.includes(DAY)) f.days.push(DAY);
+  if (ok && ms < 4000 && !f.fast.includes(DAY)) f.fast.push(DAY);   // silent timing: right on the first try in about 3–4 s
+  if (!ok) f.wrong++;
+  save();
+}
+// "known" = right and quick on the first try on 3 different days, spread over at least 3 days (a proposal, not a research result)
+const known = n => { const f = T.facts[n]; return !!f && f.fast.length >= 3 && Math.max(...f.fast) - Math.min(...f.fast) >= 3; };
+const seen = n => !!T.facts[n] && T.facts[n].days.length > 0;
+const ORDER = [2, 3, 4, 5, 6, 7, 8, 1, 9, 10];   // facts in the order the child meets them
+
+// ---------------- scene state ----------------
+// a cell is {n, kind:'box'|'table', lid:null|'num'|'q', ring:bool, cust:bool}
+let cells = [], editable = false, hand = 0, basket = 0, lastAdd = -1, lit = new Set(), noticeIdx = [], stepDone = false;
+let mode = '';   // guided | fix | predict | share | cafe | trick | practice | recall
+let STEPS = ['learn', 'guided', 'fix', 'recall'];
+let PRE = false;   // the level for 7-year-olds: no × sign, no equations, no reading needed
+let stepNo = 0, run = 0, started = false;
+
+function dots(){
+  const d = $('dots'); d.replaceChildren();
+  if (PRE) {
+    // a shelf of trays: a finished stage puts a cookie tray on the shelf
+    STEPS.forEach((s, i) => { const t = el('div', 'tray' + (i < stepNo ? ' full' : i === stepNo ? ' now' : '')); if (i < stepNo) t.append(cookieImg()); d.append(t); });
+    return;
+  }
+  STEPS.forEach((s, i) => d.append(el('div', 'dot' + (i < stepNo ? ' done' : i === stepNo ? ' now' : ''))));
+}
+const DUCK = mood => {
+  const m = mood === 'happy' ? 'M14 25Q20 31 26 25' : mood === 'sad' ? 'M14 29Q20 24 26 29' : 'M15 27H25';
+  return '<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="17" fill="#ffd95a" stroke="#e0a92a" stroke-width="2"/>' +
+    '<path d="M18 6Q21 1 24 5" stroke="#e0a92a" stroke-width="2" fill="none"/><circle cx="14" cy="18" r="2.6" fill="#3b2b2b"/><circle cx="26" cy="18" r="2.6" fill="#3b2b2b"/>' +
+    '<path d="' + m + '" stroke="#c0592a" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    (mood === 'happy' ? '<ellipse cx="11" cy="24" rx="3" ry="2" fill="#ff9d7a" opacity=".6"/><ellipse cx="29" cy="24" rx="3" ry="2" fill="#ff9d7a" opacity=".6"/>' : '') + '</svg>';
+};
+function mood(c){ if (c.n === S) return 'happy'; if (c.n === 0) return 'meh'; return c.n < S ? 'sad' : 'meh'; }
+
+function cols(){
+  const n = cells.length;
+  if (n === 1) return 1; if (n <= 4) return 2; if (n <= 6) return 3; if (n <= 8) return 4; return 5;
+}
+function draw(){
+  const g = $('grid'); g.replaceChildren();
+  const c = cols(), sceneW = $('scene').clientWidth - 20, sceneH = $('scene').clientHeight;
+  const rows = Math.ceil(cells.length / c);
+  // keep every row inside the scene: box height ≈ width/2 plus faces and tags
+  const extra = (cells.some(x => x.cust) ? 30 : 0) + 30;
+  const room = sceneH - ($('card').hidden ? 0 : 70) - ($('strip').hidden ? 0 : 90) - 30;
+  let w = Math.min((sceneW - (c - 1) * 10) / c, 200);
+  w = Math.max(54, Math.min(w, (room / rows - extra - 8) * 2));
+  g.style.gridTemplateColumns = 'repeat(' + c + ',' + Math.floor(w) + 'px)';
+  cells.forEach((cell, i) => {
+    const wrap = el('div', 'cell');
+    const cu = el('div', 'cust' + (cell.thanks ? ' react' : '')); cu.innerHTML = DUCK(mood(cell)); cu.hidden = !cell.cust; wrap.append(cu);
+    if (cell.thanks) wrap.append(el('div', 'thx', L('شكراً!', 'Thank you!')));
+    const b = el('div', cell.kind === 'table' ? 'table' : 'box'); b.dataset.i = i;
+    if (noticeIdx.includes(i)) b.classList.add('notice');
+    const ins = el('div', 'inside');
+    const slots = cell.ring ? Math.max(S, cell.n) : cell.n;
+    ins.style.gridTemplateColumns = 'repeat(' + Math.min(Math.max(slots, 2), 4) + ',minmax(0,1fr))';
+    for (let j = 0; j < slots; j++) {
+      if (j >= cell.n) { ins.append(el('div', 'ck ring')); continue; }
+      const k = el('div', 'ck'); k.append(cookieImg()); k.dataset.i = i; k.dataset.j = j;
+      if (i === lastAdd && j === cell.n - 1) k.classList.add('new');
+      if (lit.has(i + ':' + j)) k.classList.add('on');
+      ins.append(k);
+    }
+    b.append(ins);
+    if (cell.lid) { const l = el('div', 'lid' + (cell.lid === 'q' ? ' q' : '')); l.append(el('span', '', cell.lid === 'q' ? L('؟', '?') : ar(S))); b.append(l); }
+    wrap.append(b);
+    const hasCum = cell.cum != null;
+    const t = el('div', 'tag' + ((cell.n === S && cell.showTag) || hasCum ? ' ok' : ''), ar(hasCum ? cell.cum : cell.n)); t.hidden = !(cell.showTag || hasCum); wrap.append(t);
+    g.append(wrap);
+  });
+  lastAdd = -1;
+}
+
+// taps on boxes and cookies
+$('grid').addEventListener('click', e => {
+  if (!editable) return;
+  const ck = e.target.closest('.ck:not(.ring)'), bx = e.target.closest('.box,.table');
+  audio();
+  if (mode === 'count') { if (bx) preCountTap(+bx.dataset.i, bx); return; }
+  if (SIMPLE && !(PRE && mode === 'share')) { if (bx) simpleTap(+bx.dataset.i, bx); return; }
+  if (ck) { take(+ck.dataset.i); return; }
+  if (bx) put(+bx.dataset.i, bx);
+});
+
+// ---------------- simple flow (0.8): fill → fix → quick orders, one tap = one obvious thing ----------------
+// Ahmad (2026-11-30): 0.7 was hard even for him: not clear what to do, too many words, too many ideas.
+const SIMPLE = true;
+function wiggle(b){ b.classList.remove('tap'); void b.offsetWidth; b.classList.add('tap'); }
+function pointNext(){
+  const i = mode === 'guided' ? cells.findIndex(c => c.n < S) : cells.findIndex(c => c.n < S);
+  const b = document.querySelectorAll('#grid .box')[i];
+  if (b) pointAt(b); else $('hand').classList.remove('show');
+}
+function simpleTap(i, b){
+  const c = cells[i]; if (!c) return;
+  wiggle(b);
+  if (mode === 'guided') {
+    if (c.n >= S) { pointNext(); return; }          // this box is ready; the hand shows the next one
+    c.n++; lastAdd = i; sPut(); c.showTag = c.n === S; nod();
+    if (PRE && c.n === S) setTimeout(() => thank(i), 50);   // the duck says "thank you" out loud
+  } else if (mode === 'fix') {
+    if (c.n >= S) { pointNext(); return; }          // only a sad customer can be given a piece
+    const j = cells.findIndex(x => x.n > S); if (j < 0) return;
+    cells[j].n--; c.n++; lastAdd = i; sPut();
+  }
+  draw();
+  if (cells.every(x => x.n === S)) { simpleDone(); return; }
+  setTimeout(pointNext, 60);
+}
+async function simpleDone(){
+  if (PRE) { preGiveDone(); return; }
+  editable = false; $('hand').classList.remove('show');
+  const id = run, n = cells.length;
+  cells.forEach(c => { c.showTag = true; }); draw(); happy();
+  strip([sumLine(n, S), mulLine(n)]);
+  say(mode === 'guided' ? L('أحسنت! ' + boxesW(n) + '، في كل علبة قطعتان.', 'Well done! ' + boxesW(n) + ', 2 cookies in each box.') : L('أحسنت! كل الزبائن سعداء.', 'Well done! All the customers are happy.'));
+  draw(); mark(n, true, 9999);
+  await sleep(3200); if (id !== run) return;
+  if (mode === 'guided') simpleFix(); else recall(false);
+}
+// the bottom bar shows what a finished box looks like
+function sample(){
+  const bt = $('bottom'); bt.replaceChildren();
+  const s = el('div', 'src'); s.append(el('span', '', L('العلبة الجاهزة:', 'A ready box:')));
+  for (let k = 0; k < S; k++) s.append(cookieImg());
+  bt.append(s);
+}
+// learn first (Ahmad, 2026-11-30): very simple words, one box at a time, counted by boxes 2, 4, 6, 8
+function legend(){
+  const s = $('strip'); s.replaceChildren(); s.hidden = false;
+  const r = el('div', 'r'); r.innerHTML = L('<span style="color:#a64b36">الأحمر: كم علبة</span> · <span style="color:#28574b">الأخضر: كم في العلبة</span>', '<span style="color:#a64b36">Red: how many boxes</span> · <span style="color:#28574b">Green: how many in each box</span>');
+  s.append(r);
+}
+async function countBoxes(id){
+  const ct = $('count'); ct.hidden = false; ct.textContent = ar(0); lit = new Set(); draw();
+  for (let i = 0; i < cells.length; i++) {
+    await sleep(550); if (id !== run) return false;
+    for (let j = 0; j < S; j++) lit.add(i + ':' + j);
+    draw(); ct.textContent = ar((i + 1) * S); ct.classList.remove('b'); void ct.offsetWidth; ct.classList.add('b'); sTick(i * 3);
+  }
+  return true;
+}
+function simpleLearn(){
+  reset(); mode = 'learn'; stepNo = 0; dots();
+  cells = [box(S, { showTag: true })]; lastAdd = 0;
+  card(1, S); legend(); draw();
+  say(L('هذه علبة. فيها قطعتان.', 'This is a box. It has 2 cookies.'));
+  const bt = $('bottom'); bt.replaceChildren();
+  const add = button(L('+ علبة', '+ box'), 'go ready', async () => {
+    if (cells.length >= 4) return;
+    add.disabled = true; $('hand').classList.remove('show');
+    const id = run;
+    cells.push(box(S, { showTag: true })); lastAdd = cells.length - 1; sPut();
+    const n = cells.length; card(n, n * S); legend(); draw();
+    say(L(boxesW(n) + '. في كل علبة قطعتان.', boxesW(n) + '. 2 cookies in each box.'));
+    if (!await countBoxes(id)) return;
+    await sleep(500); if (id !== run) return;
+    say(L('عندنا ' + pieces(n * S) + '.', 'We have ' + pieces(n * S) + '.'));
+    add.disabled = false;
+    if (n === 4) {
+      await sleep(1400); if (id !== run) return;
+      $('count').hidden = true;
+      say(L('كل علبة جديدة تزيد قطعتين.', 'Each new box adds 2 cookies.'));
+      bt.replaceChildren(button(L('فهمت! هيا نلعب', 'Got it! Let\'s play'), 'go ready', simpleGuided));
+    } else setTimeout(() => pointAt(add), 300);
+  });
+  bt.append(add);
+  setTimeout(() => pointAt(add), 500);
+}
+function simpleGuided(){
+  reset(); mode = 'guided'; stepNo = 1; dots(); sample();
+  cells = [box(0, { ring: true }), box(0, { ring: true })];
+  editable = true; draw();
+  say(L('ضع قطعتين في كل علبة.', 'Put 2 cookies in each box.'));
+  setTimeout(pointNext, 300);
+}
+function simpleFix(){
+  reset(); mode = 'fix'; stepNo = 2; dots(); sample();
+  cells = [box(3, { cust: true }), box(1, { cust: true }), box(2, { cust: true })];
+  editable = true; draw();
+  say(L('زبون حزين! المس علبته.', 'A sad customer! Tap his box.'));
+  setTimeout(pointNext, 300);
+}
+function put(i, bx){
+  const c = cells[i]; if (!c || c.lid) return;
+  if (bx) { bx.classList.remove('tap'); void bx.offsetWidth; bx.classList.add('tap'); }
+  if (mode === 'fix' && hand === 0) { hint('خذ قطعة من علبة فيها أكثر من قطعتين.'); return; }
+  if (mode === 'share' && basket === 0) { hint(L('السلّة فارغة. المس قطعة لتعيدها إلى السلّة.', 'The basket is empty. Tap a cookie to put it back.')); return; }
+  if (c.n >= S + 2) { hint(L('هذه العلبة ممتلئة.', 'This box is full.')); return; }
+  $('hand').classList.remove('show');
+  c.n++; lastAdd = i; sPut();
+  if (mode === 'fix') hand--; if (mode === 'share') basket--;
+  noticeIdx = []; changed();
+}
+function take(i){
+  const c = cells[i]; if (!c || !c.n) return;
+  c.n--; sTake(); if (mode === 'fix') hand++; if (mode === 'share') basket++;
+  noticeIdx = []; changed();
+}
+function hint(t){ $('sub').textContent = t; sayText = t; speak(); }
+function changed(){
+  if (mode === 'fix') cells.forEach(c => c.showTag = true);
+  draw(); bottomFor(mode);
+  if (PRE && mode === 'share') preShareCheck();
+}
+
+// ---------------- bottom bar ----------------
+function clearBottom(){ $('bottom').replaceChildren(); }
+function button(label, cls, fn){ const b = el('button', 'btn ' + (cls || ''), label); b.addEventListener('click', () => { audio(); fn(b); }); return b; }
+function bottomFor(m){
+  const bt = $('bottom'); bt.replaceChildren();
+  if (stepDone) { bt.append(nextBtn); return; }
+  if (PRE && m === 'share') {
+    const s = el('button', 'src' + (basket ? '' : ' empty')); s.append(cookieImg(), el('span', '', ar(basket)));
+    s.addEventListener('click', () => { audio(); preDeal(s); }); bt.append(s); return;
+  }
+  if (m === 'guided' || m === 'fix' || m === 'share') {
+    if (m === 'fix') { const s = el('div', 'src' + (hand ? '' : ' empty')); s.append(cookieImg(), el('span', '', 'في يدك: ' + ar(hand))); bt.append(s); }
+    if (m === 'share') {
+      const s = el('button', 'src' + (basket ? '' : ' empty')); s.append(cookieImg(), el('span', '', 'السلّة: ' + ar(basket)));
+      s.addEventListener('click', () => { audio(); deal(s); }); bt.append(s);
+    }
+    const total = cells.reduce((a, c) => a + c.n, 0);
+    const ready = m === 'share' ? basket === 0 : total === cells.length * S;
+    bt.append(button('سلّم الطلب', ready ? 'ready' : '', deliver));
+  }
+}
+let nextBtn = null;
+function showNext(label, fn){ stepDone = true; nextBtn = button(label, 'go ready', () => { stepDone = false; fn(); }); bottomFor(mode); }
+
+function choices(list, right, onPick){
+  const bt = $('bottom'); bt.replaceChildren();
+  const t0 = performance.now(); let tries = 0;
+  shuffle(list.slice()).forEach(v => {
+    const b = el('button', 'num', ar(v)); b.dataset.v = v;
+    b.addEventListener('click', async () => {
+      audio(); tries++;
+      const ok = v === right;
+      if (!ok) { b.classList.add('gone'); }
+      const res = await onPick(ok, b, tries, performance.now() - t0, bt);
+      if (res === 'glow') { const g = [...bt.children].find(x => +x.dataset.v === right); bt.querySelectorAll('.num').forEach(x => { if (x !== g) x.classList.add('gone'); }); g.classList.add('glow'); }
+    });
+    bt.append(b);
+  });
+}
+
+// ---------------- helpers for the picture ----------------
+function strip(lines, reason){
+  const s = $('strip'); s.replaceChildren();
+  if (!lines) { s.hidden = true; return; }
+  lines.forEach((l, k) => { const m = el('div', 'm' + (k === 0 && lines.length > 1 ? ' small' : '')); m.append(eqNode(l)); s.append(m); });
+  if (reason) s.append(el('div', 'r', reason));
+  s.hidden = false;
+}
+const sumLine = (n, v) => Array(n).fill(ar(v)).join(' + ') + ' = ' + ar(n * v);
+const mulLine = (n) => ar(n) + ' × ' + ar(S) + ' = ' + ar(n * S);
+function card(n, ans){ const c = $('card'); if (n === null) { c.hidden = true; return; } c.replaceChildren(eqNode(ar(n) + ' × ' + ar(S) + ' = ' + (ans ? ar(ans) : L('؟', '?')))); c.hidden = false; }
+async function countAll(order, ms, id){
+  const ct = $('count'); ct.hidden = false; let c = 0; ct.textContent = ar(0);
+  for (const [i, j] of order) {
+    await sleep(ms); if (id !== run) return false;
+    c++; lit.add(i + ':' + j); draw(); ct.textContent = ar(c); ct.classList.remove('b'); void ct.offsetWidth; ct.classList.add('b'); sTick(c);
+  }
+  await sleep(400); return id === run;
+}
+function happy(){ const d = $('duck'); d.classList.remove('happy'); void d.offsetWidth; d.classList.add('happy'); sWin(); }
+function nod(){ const d = $('duck'); d.classList.remove('nod'); void d.offsetWidth; d.classList.add('nod'); }
+function reset(){
+  run++; editable = false; hand = 0; basket = 0; lit = new Set(); noticeIdx = []; stepDone = false;
+  $('count').hidden = true; strip(null); card(null); $('hand').classList.remove('show');
+}
+function pointAt(sel){
+  const h = $('hand'), t = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!t) return;
+  const a = $('scene').getBoundingClientRect(), b = t.getBoundingClientRect();
+  if (b.top > a.bottom) { h.classList.remove('show'); return; }
+  h.style.left = (b.left - a.left + b.width / 2 - 14) + 'px'; h.style.top = (b.top - a.top + b.height / 2) + 'px'; h.classList.add('show');
+}
+const box = (n, extra) => Object.assign({ n, kind: 'box', lid: null, ring: false, cust: false, showTag: false }, extra || {});
+
+// ---------------- 1. guided: two boxes, two pieces each ----------------
+function guided(){
+  reset(); mode = 'guided'; stepNo = 0; dots();
+  cells = [box(0, { ring: true }), box(0, { ring: true })];
+  editable = true; draw(); bottomFor(mode);
+  say('علبتان، في كل علبة قطعتان.', 'المس العلبة لتضع فيها قطعة.');
+  setTimeout(() => { if (mode === 'guided' && !cells.some(c => c.n)) pointAt('.box'); }, 400);
+}
+// ---------------- 2. fix: the total is right, the boxes are not equal ----------------
+function fix(){
+  reset(); mode = 'fix'; stepNo = 1; dots();
+  cells = [box(3, { cust: true, showTag: true }), box(1, { cust: true, showTag: true }), box(2, { cust: true, showTag: true })];
+  editable = true; draw(); bottomFor(mode);
+  say('المساعد جهّز ' + boxesW(3) + ' فيها ' + pieces(6) + '. هل أخذ كل زبون قطعتين؟', 'المس قطعة لتأخذها، ثم المس العلبة الناقصة.');
+}
+async function deliver(){
+  if (!editable) return;
+  const id = run, total = cells.reduce((a, c) => a + c.n, 0), need = cells.length * S;
+  cells.forEach(c => { c.cust = true; c.showTag = true; });
+  const high = cells.findIndex(c => c.n > S), low = cells.findIndex(c => c.n < S);
+  if (high < 0 && low < 0 && (mode !== 'share' || basket === 0)) {
+    editable = false; noticeIdx = []; draw(); happy();
+    if (mode === 'share') {
+      strip([ar(need) + ' ÷ ' + ar(cells.length) + ' = ' + ar(S)], pieces(need) + ' على ' + boxesW(cells.length) + ': ' + pieces(S) + ' في كل علبة.');
+      say('أحسنت! كل زبون أخذ قطعتين.');
+      draw(); showNext('طلب المقهى', cafe);
+    } else {
+      strip([sumLine(cells.length, S), mulLine(cells.length)], boxesW(cells.length) + '، في كل علبة ' + pieces(S) + '.');
+      say(mode === 'guided' ? 'أحسنت! علبتان، وفي كل علبة قطعتان.' : 'أحسنت! الآن أخذ كل زبون قطعتين.',
+          mode === 'guided' ? 'كل علبة رقم في الجمع.' : 'المجموع كان صحيحاً، لكن الزبائن لم يتساووا. الآن تساووا.');
+      draw();
+      showNext('طلب جديد', mode === 'guided' ? fix : predict);
+    }
+    return;
+  }
+  // not ready: keep every piece where the child put it and say exactly what is wrong
+  draw();
+  const name = i => 'العلبة ' + ar(i + 1);
+  let t;
+  if (mode === 'share' && basket > 0 && high < 0) t = 'بقي في السلّة ' + pieces(basket) + '. وزّعها.';
+  else if (total === need && high >= 0 && low >= 0) t = 'المجموع صحيح، لكن ' + name(high) + ' فيها ' + pieces(cells[high].n) + '، و' + name(low) + ' فيها ' + (cells[low].n ? pieces(cells[low].n) : 'لا شيء') + '.';
+  else if (high >= 0) t = name(high) + ' فيها ' + pieces(cells[high].n) + '. المس قطعة لتعيدها.';
+  else t = name(low) + ' فيها ' + (cells[low].n ? pieces(cells[low].n) : 'لا شيء') + '. تحتاج ' + piecesAcc(S) + '.';
+  noticeIdx = [high, low].filter(x => x >= 0); draw();
+  document.querySelectorAll('.cust').forEach(c => { c.classList.remove('react'); void c.offsetWidth; c.classList.add('react'); });
+  hint(t);
+}
+// ---------------- 3. predict: one more box ----------------
+function predict(){
+  reset(); mode = 'predict'; stepNo = 2; dots();
+  cells = [box(S, { showTag: true }), box(S, { showTag: true }), box(S, { showTag: true }), box(S, { lid: 'num' })];
+  draw();
+  say('وصلت علبة جديدة فيها قطعتان. كم قطعة سيصير عندنا؟', 'عندنا الآن ' + pieces(6) + '.');
+  const id = run;
+  choices([6, 7, 8], 8, async (ok, b, tries) => {
+    if (id !== run) return;
+    if (!ok) {
+      hint(tries >= 2 ? 'عندنا ' + pieces(6) + '، والعلبة الجديدة فيها ' + pieces(2) + '. ' + ar(6) + ' و' + ar(2) + '.' : 'عندنا ' + pieces(6) + '، والعلبة الجديدة فيها ' + pieces(2) + '.');
+      return tries >= 2 ? 'glow' : null;
+    }
+    cells[3].lid = null; cells[3].showTag = true; lastAdd = 3; draw(); happy(); clearBottom();
+    strip([sumLine(4, S), mulLine(4)], 'زادت علبة، فزاد المجموع ' + piecesAcc(S) + '.');
+    say('أحسنت! زادت علبة فيها قطعتان، فصار عندنا ' + pieces(8) + '.'); draw();
+    showNext('وزّع الطلب', share);
+  });
+}
+// ---------------- 4. share: division ----------------
+function share(){
+  reset(); mode = 'share'; stepNo = 3; dots();
+  cells = [0, 0, 0, 0].map(() => box(0, { cust: true, showTag: true }));
+  basket = 8; editable = true; draw(); bottomFor(mode);
+  say('عندنا ' + pieces(8) + ' لـ' + ar(4) + ' زبائن. وزّعها بالتساوي.', 'المس السلّة لتعطي كل علبة قطعة.');
+  setTimeout(() => { if (mode === 'share' && basket === 8) pointAt('.src'); }, 400);
+}
+function deal(s){
+  $('hand').classList.remove('show');
+  if (!editable || mode !== 'share') return;
+  if (basket < cells.length) { hint(basket ? 'لا تكفي لكل العلب. ضعها واحدة واحدة.' : 'السلّة فارغة.'); return; }
+  if (cells.some(c => c.n >= S + 2)) return;
+  s.classList.add('tap'); cells.forEach(c => c.n++); basket -= cells.length; sPut(); draw(); bottomFor(mode);
+}
+// ---------------- 5. café: a new place, the same idea ----------------
+function cafe(){
+  reset(); mode = 'cafe'; stepNo = 4; dots();
+  cells = [0, 0, 0, 0, 0].map(() => box(0, { kind: 'table' }));
+  draw();
+  say('المقهى يريد ' + tablesW(5) + '، ولكل طاولة قطعتان. كم قطعة نخبز؟');
+  const id = run;
+  const ask = () => choices([10, 7, 5], 10, async (ok, b, tries) => {
+    if (id !== run) return;
+    if (!ok) {
+      if (tries === 1) { hint('فكّر: كم طاولة، وكم قطعة لكل طاولة؟'); return null; }
+      cells.forEach(c => c.ring = true); draw(); hint('هذه أماكن القطع على الطاولات.'); return 'glow';
+    }
+    clearBottom(); cells.forEach(c => { c.n = S; c.ring = false; c.showTag = true; }); draw(); happy();
+    strip([sumLine(5, S), mulLine(5)], tablesW(5) + '، لكل طاولة ' + pieces(S) + '.');
+    say('أحسنت! نخبز ' + pieces(10) + ' للمقهى.'); draw();
+    T.understood = true; [2, 3, 4, 5].forEach(n => mark(n, true, 9999));   // facts the child built today
+    showNext('الحيلة', trick);
+  });
+  ask();
+  // a help button for a child who wants to see the tables first
+  const help = button('أرني الطاولات', 'minor', b => { cells.forEach(c => c.ring = true); draw(); b.remove(); });
+  $('bottom').append(help);
+}
+// ---------------- 6. the trick: the same cookies, counted again ----------------
+// each box holds a first and a second piece; all first pieces = n, all second pieces = n, so n × 2 = n + n
+let practice = [];
+async function trick(){
+  reset(); mode = 'trick'; stepNo = 5; dots();
+  cells = Array.from({ length: 6 }, () => box(S, { showTag: true }));
+  card(6, 0); draw();
+  say('حيلة جدول ٢: في كل علبة قطعتان، الأولى والثانية.', 'المس العلب لنعدّ القطع الأولى.');
+  const id = run; let phase = 0;
+  const go = async () => {
+    if (id !== run || phase > 1) return;
+    const p = phase++; $('hand').classList.remove('show');
+    const order = cells.map((c, i) => [i, p]);
+    $('count').hidden = false;
+    if (!await countAll(order, 320, id)) return;
+    if (p === 0) { strip([ar(6) + ' + ؟'], 'القطع الأولى: ' + ar(6)); draw(); hint('القطع الأولى ' + ar(6) + '. المس العلب لنعدّ القطع الثانية.'); }
+    else {
+      $('count').hidden = true; card(6, 12);
+      strip([ar(6) + ' + ' + ar(6) + ' = ' + ar(12), mulLine(6)], 'الضرب في ٢ = العدد مرتين (الضِّعف).'); draw(); happy();
+      say('الضرب في ٢ هو العدد مرتين: ٦ و٦ تساوي ١٢.');
+      $('grid').removeEventListener('click', go);
+      practice = [7, 8]; showNext('جرّب أنت', practiceRound);
+    }
+  };
+  $('grid').addEventListener('click', go);
+  setTimeout(() => pointAt('.box'), 300);
+}
+async function practiceRound(){
+  const n = practice.shift(); if (!n) { recall(); return; }
+  reset(); mode = 'practice'; stepNo = 5; dots();
+  cells = Array.from({ length: n }, () => box(S)); card(n, 0); draw();
+  say(boxesW(n) + '، في كل علبة قطعتان. كم قطعة؟', 'القطع الأولى ' + ar(n) + '، والثانية ' + ar(n) + '.');
+  const id = run;
+  choices(options(n), n * S, async (ok, b, tries) => {
+    if (id !== run) return;
+    if (!ok) { await showDouble(n, id); hint('المس الرقم المضيء.'); return 'glow'; }
+    clearBottom(); card(n, n * S); strip([ar(n) + ' + ' + ar(n) + ' = ' + ar(n * S), mulLine(n)]); draw(); happy();
+    say('أحسنت! ' + ar(n) + ' و' + ar(n) + ' تساوي ' + ar(n * S) + '.');
+    showNext(practice.length ? 'التالي' : 'طلبات سريعة', practiceRound);
+  });
+}
+async function showDouble(n, id){
+  clearBottomLock(true);
+  cells.forEach(c => { c.lid = null; }); draw();
+  const first = cells.map((c, i) => [i, 0]), second = cells.map((c, i) => [i, 1]);
+  if (!await countAll(first, 180, id)) return;
+  if (!await countAll(second, 180, id)) return;
+  $('count').hidden = true; strip([ar(n) + ' + ' + ar(n) + ' = ' + ar(n * S)]); draw();
+  clearBottomLock(false);
+}
+function clearBottomLock(on){ $('bottom').style.pointerEvents = on ? 'none' : ''; }
+// three answers, shuffled; never the neighbouring products (answer ± 2) while learning
+function options(n){
+  const ans = n * S, pool = shuffle([n, ans + 1, ans - 1, ans + 3, ans - 3, n + S].filter(v => v > 0 && v !== ans && Math.abs(v - ans) !== S));
+  return [ans, ...[...new Set(pool)].slice(0, 2)];
+}
+// ---------------- 7. recall: quick orders, closed boxes ----------------
+let queue = [], qDone = 0, qTotal = 0, requeued = new Set();
+function buildQueue(){
+  // facts already met that are not yet known, plus up to 3 new ones; each new fact comes twice
+  const met = ORDER.filter(n => seen(n) && !known(n));
+  const fresh = ORDER.filter(n => !seen(n) && !practiceSeen.has(n)).slice(0, practiceSeen.size ? 0 : 3);
+  const newOnes = [...practiceSeen, ...fresh];
+  // new facts always stay in (twice each); older facts fill the rest, at most 10 orders
+  let q = [...newOnes, ...newOnes].concat(shuffle(met.filter(n => !newOnes.includes(n)))).slice(0, 10);
+  if (q.length < 4) q = q.concat(shuffle(ORDER.filter(n => known(n))).slice(0, 4 - q.length));
+  q = shuffle(q);
+  for (let i = 1; i < q.length; i++) if (q[i] === q[i - 1]) { const j = q.findIndex((v, k) => k > i && v !== q[i]); if (j > 0) [q[i], q[j]] = [q[j], q[i]]; }
+  return q;
+}
+let practiceSeen = new Set();
+function recall(fromHome){
+  practiceSeen = new Set();
+  queue = buildQueue(); qDone = 0; qTotal = queue.length; requeued = new Set();
+  stepNo = 3; recallNext();
+}
+function recallNext(){
+  const n = queue.shift(); if (n === undefined) { finish(); return; }
+  reset(); mode = 'recall'; dots();
+  // the first two orders come open (the child can see and count); after that the boxes are closed
+  cells = Array.from({ length: n }, () => box(S, { lid: qDone < 2 ? null : 'num' })); card(n, 0); draw();
+  say(L('كم قطعة في ' + boxesW(n) + '؟', 'How many cookies in ' + boxesW(n) + '?'));
+  const id = run;
+  choices(options(n), n * S, async (ok, b, tries, ms) => {
+    if (id !== run) return;
+    if (tries === 1) mark(n, ok, ms);
+    if (!ok) {
+      if (!requeued.has(n)) { requeued.add(n); queue.splice(Math.min(2, queue.length), 0, n); qTotal++; }
+      await showDouble(n, id); hint(L('المس الرقم المضيء.', 'Tap the glowing number.')); return 'glow';
+    }
+    clearBottom(); cells.forEach(c => c.lid = null); card(n, n * S); draw(); happy(); qDone++;
+    await sleep(900); if (id === run) recallNext();
+  });
+}
+// ---------------- end ----------------
+function finish(){
+  reset(); mode = 'end'; clearBottom(); stepNo = 4; dots();
+  const e = $('end'); e.replaceChildren();
+  const img = el('img', 'bigduck'); img.src = 'art/duck.png'; e.append(img, el('h1', '', L('أحسنت يا خبّاز!', 'Well done, baker!')));
+  e.append(el('p', '', L('هذا جدول ٢ في مخبزك.', 'This is the 2 times table in your bakery.')));
+  const m = el('div', 'menu');
+  for (let n = 1; n <= 10; n++) {
+    const d = el('div', known(n) ? 'known' : seen(n) ? 'seen' : ''); d.append(eqNode(ar(n) + ' × ' + ar(S) + ' = ' + (seen(n) ? ar(n * S) : '؟')));
+    m.append(d);
+  }
+  e.append(m, el('p', '', L('تعال غداً لطلبات جديدة.', 'Come back tomorrow for new orders.')));
+  const row = el('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+  row.append(button(L('العب مرة أخرى', 'Play again'), 'go', () => { e.hidden = true; recall(true); }), button(L('من البداية', 'From the start'), 'minor', () => { e.hidden = true; simpleLearn(); }));
+  e.append(row); e.hidden = false;
+  for (let i = 0; i < 26; i++) { const c = cookieImg(); c.className = 'crumb'; c.style.left = Math.random() * 100 + '%'; c.style.animationDuration = (2.2 + Math.random() * 2) + 's'; c.style.animationDelay = Math.random() + 's'; $('app').append(c); setTimeout(() => c.remove(), 5000); }
+  sWin();
+}
+
+// ---------------- level 0 for 7-year-olds: no ×, no equations, the voice says everything ----------------
+// 0.11 follows the app research (reports/تطبيقات رياضيات الأطفال الأفضل.md):
+// show the move once before the child does it; ducks say "thank you" out loud; the CHILD counts and
+// answers (the game does not count for him); the child shares by tapping ducks himself; a wrong answer
+// is removed, the right one glows and must be tapped, and a similar question comes back;
+// idle → the sentence is repeated and the hand moves; a tray on the shelf fills after every stage;
+// the × level sits behind a 3-second press for grown-ups.
+const PRE_STEPS = ['give', 'give', 'count', 'many', 'share'];
+let preQ = [], preNext = null, preRetry = new Set();
+function preStart(){
+  PRE = true; STEPS = PRE_STEPS; store.pre = store.pre || { plays: 0 }; save();
+  preGive(2, () => preGive(3, preCount));
+}
+function thank(i){
+  const c = cells[i]; if (!c) return;
+  c.thanks = true; draw(); sayWord(L('شكراً!', 'Thank you!'));
+  setTimeout(() => { if (cells[i] === c) { c.thanks = false; draw(); } }, 1500);
+}
+async function preGive(n, next){
+  reset(); mode = 'guided'; stepNo = n === 2 ? 0 : 1; dots(); sample(); preNext = next;
+  cells = Array.from({ length: n }, () => box(0, { ring: true, cust: true }));
+  draw();
+  const id = run;
+  if (n === 2 && !preShown) {
+    // the duck shows the move once: one piece into the first box, then "your turn"
+    preShown = true;
+    say(L('انظر! البطّة تريد قطعتين.', 'Look! The duck wants 2 cookies.'));
+    await sleep(900); if (id !== run) return;
+    pointAt(document.querySelectorAll('#grid .box')[0]);
+    await sleep(1300); if (id !== run) return;
+    cells[0].n = 1; lastAdd = 0; sPut(); nod(); draw();
+    await sleep(900); if (id !== run) return;
+    say(L('دورك! أعطِ كل بطّة قطعتين.', 'Your turn! Give each duck 2 cookies.'));
+  } else say(n === 2 ? L('أعطِ كل بطّة قطعتين.', 'Give each duck 2 cookies.') : L('جاءت بطّة جديدة! أعطِ كل بطّة قطعتين.', 'A new duck came! Give each duck 2 cookies.'));
+  editable = true; touch(); setTimeout(pointNext, 300);
+}
+let preShown = false;
+async function skipCount(id, ms, speakIt){
+  // light box after box; the number above each box stays: ٢، ٤، ٦ …
+  for (let i = 0; i < cells.length; i++) {
+    await sleep(ms); if (id !== run) return false;
+    for (let j = 0; j < S; j++) lit.add(i + ':' + j);
+    cells[i].cum = (i + 1) * S; draw(); sTick(i * 3);
+    if (speakIt !== false) sayWord(ar((i + 1) * S));
+  }
+  await sleep(400); return id === run;
+}
+function sayWord(w){
+  if (!('speechSynthesis' in window) || AUTO) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = L('ar-SA', 'en-US'); u.rate = 1; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) {}
+}
+// "how many pieces now?" — the child answers; the game only counts to check or to help
+function askHowMany(id, n, done){
+  const right = n * S;
+  say(L('كم قطعة الآن؟', 'How many cookies now?'));
+  choices(options(n), right, async (ok, b, tries) => {
+    if (id !== run) return;
+    clearBottomLock(true);
+    if (!ok) {
+      // the wrong number goes away; we count together; the right one glows and the child taps it
+      say(L('لنعدّ معاً.', "Let's count together."));
+      await sleep(700); if (id !== run) return;
+      if (!await skipCount(id, 650)) return;
+      clearBottomLock(false); hint(L('المس الرقم المضيء.', 'Tap the glowing number.')); return 'glow';
+    }
+    clearBottom(); clearBottomLock(false); happy();
+    if (tries === 1) { if (!await skipCount(id, 380, false)) return; }
+    say(L('أحسنت! ' + pieces(right) + '.', 'Well done! ' + pieces(right) + '.'));
+    await sleep(1700); if (id === run) done(tries === 1);
+  });
+}
+async function preGiveDone(){
+  editable = false; $('hand').classList.remove('show');
+  const id = run, n = cells.length;
+  await sleep(1300); if (id !== run) return;
+  askHowMany(id, n, () => stageDone(id, preNext));
+}
+// a short "the customers eat" moment between stages, then a tray fills on the shelf
+async function stageDone(id, next){
+  $('grid').classList.add('eat'); sWin(); nod();
+  await sleep(900); if (id !== run) return;
+  $('grid').classList.remove('eat'); stepNo++; dots();
+  await sleep(500); if (id === run) next();
+}
+// the child counts by twos: the game says ٢، ٤ and then the child chooses the next number
+let countAt = 0;
+function preCount(){
+  reset(); mode = 'count'; stepNo = 2; dots(); clearBottom(); countAt = 0;
+  cells = Array.from({ length: 5 }, () => box(S));
+  editable = true; draw();
+  say(L('نعدّ بالاثنين. المس العلبة الأولى.', 'We count by twos. Tap the first box.'));
+  touch(); setTimeout(() => pointAt(document.querySelectorAll('#grid .box')[0]), 300);
+}
+function countMark(i){
+  for (let j = 0; j < S; j++) lit.add(i + ':' + j);
+  cells[i].cum = (i + 1) * S; draw(); sTick((i + 1) * 3); sayWord(ar((i + 1) * S)); nod();
+}
+async function preCountTap(i, b){
+  wiggle(b); touch();
+  if (i !== countAt || !editable) { if (editable) pointAt(document.querySelectorAll('#grid .box')[countAt]); return; }
+  $('hand').classList.remove('show');
+  if (countAt < 2) {                          // the first two are shown
+    countMark(i); countAt++;
+    if (countAt === 2) say(L('٢، ٤… وبعدها؟ المس العلبة التالية.', '2, 4… and next? Tap the next box.'));
+    setTimeout(() => pointAt(document.querySelectorAll('#grid .box')[countAt]), 120);
+    return;
+  }
+  // from the third box on, the child says the number by choosing it
+  editable = false;
+  const id = run, right = (i + 1) * S;
+  say(L('كم صار العدد؟', 'What number now?'));
+  const other = Math.random() < .5 ? right - 1 : right + 1;
+  choices([right, other], right, async (ok, btn, tries) => {
+    if (id !== run) return;
+    if (!ok) { hint(L('عدّ قطعتين أكثر.', 'Count 2 more.')); return 'glow'; }
+    clearBottom(); countMark(i); countAt++;
+    if (countAt < cells.length) { editable = true; say(L('المس العلبة التالية.', 'Tap the next box.')); setTimeout(() => pointAt(document.querySelectorAll('#grid .box')[countAt]), 120); return; }
+    happy();
+    await sleep(800); if (id !== run) return;
+    say(L('٢، ٤، ٦، ٨، ١٠. أنت تعدّ بالاثنين!', '2, 4, 6, 8, 10. You count by twos!'));
+    await sleep(3200); if (id !== run) return;
+    preQ = shuffle([2, 3, 4]); preRetry = new Set();
+    stageDone(id, preMany);
+  });
+}
+// how many pieces? the boxes stay open, so the child can count
+function preMany(){
+  const n = preQ.shift(); if (!n) { stageDone(run, preShare); return; }
+  reset(); mode = 'many'; stepNo = 3; dots();
+  cells = Array.from({ length: n }, () => box(S, { cust: true })); draw();
+  const id = run;
+  askHowMany(id, n, firstTry => {
+    // a miss brings a similar question back once (one more duck or one less)
+    if (!firstTry && !preRetry.has(n)) { preRetry.add(n); preQ.splice(Math.min(1, preQ.length), 0, n === 4 ? 3 : n + 1); }
+    preMany();
+  });
+}
+// share fairly: 6 pieces in the basket, 3 ducks; the child taps a duck to give it a piece
+function preShare(){
+  reset(); mode = 'share'; stepNo = 4; dots();
+  cells = [0, 0, 0].map(() => box(0, { cust: true, showTag: true }));
+  basket = 6; editable = true; draw(); bottomFor(mode);
+  say(L('عندنا ٦ قطع. أعطِ كل بطّة قطعة، بالدور.', 'We have 6 cookies. Give each duck one, taking turns.'));
+  touch(); setTimeout(() => pointAt(document.querySelectorAll('#grid .box')[0]), 400);
+}
+function preDeal(){ /* the basket only shows how many are left; the child gives pieces by tapping ducks */ }
+async function preShareCheck(){
+  touch();
+  const next = cells.findIndex(c => c.n === Math.min(...cells.map(x => x.n)));
+  if (basket > 0 && editable) { setTimeout(() => pointAt(document.querySelectorAll('#grid .box')[next]), 120); }
+  if (basket > 0 || !editable) return;
+  if (!cells.every(c => c.n === S)) { hint(L('بطّة عندها أكثر! المس قطعة عندها لتعيدها إلى السلّة.', 'One duck has more! Tap one of its cookies to put it back.')); return; }
+  editable = false; $('hand').classList.remove('show'); happy(); const id = run;
+  say(L('أحسنت! كل بطّة أخذت قطعتين. هذه قسمة عادلة.', 'Well done! Each duck got 2 cookies. That is fair sharing.'));
+  await sleep(2200); if (id !== run) return;
+  if (!await skipCount(id, 700)) return;
+  await sleep(600); if (id === run) stageDone(id, preEnd);
+}
+function preEnd(){
+  reset(); mode = 'end'; clearBottom(); stepNo = 5; dots();
+  store.pre.plays = (store.pre.plays || 0) + 1; save();
+  const e = $('end'); e.replaceChildren();
+  const img = el('img', 'bigduck'); img.src = 'art/duck.png'; e.append(img, el('h1', '', L('أحسنت يا خبّاز!', 'Well done, baker!')));
+  const row1 = el('div', 'menu'); row1.style.gridTemplateColumns = 'repeat(5,minmax(0,1fr))';
+  [2, 4, 6, 8, 10].forEach(v => { const d = el('div', 'known', ar(v)); d.style.textAlign = 'center'; row1.append(d); });
+  e.append(el('p', '', L('صرت تعدّ بالاثنين:', 'Now you count by twos:')), row1);
+  e.append(el('p', '', L('اسأل أحداً في بيتك: ٣ بطّات، لكل بطّة قطعتان. كم قطعة؟', 'Ask someone at home: 3 ducks, 2 cookies each. How many cookies?')));
+  const row = el('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+  row.append(button(L('العب مرة أخرى', 'Play again'), 'go', () => { e.hidden = true; preStart(); }));
+  e.append(row); e.hidden = false;
+  for (let i = 0; i < 26; i++) { const c = cookieImg(); c.className = 'crumb'; c.style.left = Math.random() * 100 + '%'; c.style.animationDuration = (2.2 + Math.random() * 2) + 's'; c.style.animationDelay = Math.random() + 's'; $('app').append(c); setTimeout(() => c.remove(), 5000); }
+  sWin();
+  say(L('أحسنت! صرت تعدّ بالاثنين. اسأل أحداً في بيتك: ثلاث بطّات، لكل بطّة قطعتان. كم قطعة؟', 'Well done! Now you count by twos. Ask someone at home: 3 ducks, 2 cookies each. How many cookies?'));
+}
+// idle help: after about 7 seconds with no touch, say the sentence again and move the hand
+let lastTouch = Date.now();
+function touch(){ lastTouch = Date.now(); }
+document.addEventListener('pointerdown', touch, { passive: true });
+setInterval(() => {
+  if (!started || mode === 'end' || !PRE) return;
+  if (Date.now() - lastTouch < 7000) return;
+  touch(); speak();
+  const boxes = document.querySelectorAll('#grid .box');
+  if (editable && mode === 'guided') pointNext();
+  else if (editable && mode === 'count') pointAt(boxes[countAt]);
+  else if (editable && mode === 'share') pointAt(boxes[cells.findIndex(c => c.n === Math.min(...cells.map(x => x.n)))]);
+  else { const g = document.querySelector('.bottom .num.glow') || document.querySelector('.bottom .num'); if (g) pointAt(g); }
+}, 1000);
+
+// ---------------- start ----------------
+function startScreen(){
+  const b = $('startBtns'); b.replaceChildren();
+  const go = fn => () => { started = true; audio(); $('start').hidden = true; fn(); };
+  $('start').querySelector('p').textContent = L('نعطي كل بطّة قطعتين، ونعدّ بالاثنين.', 'We give each duck 2 cookies, and we count by twos.');
+  if (EN) { $('start').querySelector('h1').textContent = 'The Duck Bakery'; document.title = 'The Duck Bakery'; }
+  b.append(button(L('ابدأ', 'Start'), 'go', go(preStart)));
+  // the × level is for older children (8–9): a grown-up presses the small duck for 3 seconds
+  const gate = $('start').querySelector('.bigduck'); let timer = null;
+  const openX = go(() => { PRE = false; STEPS = ['learn', 'guided', 'fix', 'recall']; if (T.understood) recall(true); else simpleLearn(); });
+  gate.style.pointerEvents = 'auto';
+  gate.addEventListener('pointerdown', () => { timer = setTimeout(openX, 3000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => gate.addEventListener(ev, () => clearTimeout(timer)));
+}
+startScreen();
+window.addEventListener('resize', () => { if (cells.length) draw(); });
+window.NG = { state: () => ({ mode, cells: cells.map(c => c.n), hand, basket, stepDone, queue: queue.slice() }), store: () => T, go: { guided, fix, predict, share, cafe, trick, recall, finish, preStart, preCount, preMany: () => { preQ = [2, 3]; preMany(); }, preShare } };
+})();
+</script>
+</body>
+</html>
