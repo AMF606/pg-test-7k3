@@ -148,7 +148,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   <div id="startBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div>
  </div>
  <div class="over" id="end" hidden></div>
- <div class="ver">Bakery 0.11</div>
+ <div class="ver">Bakery 0.12</div>
 </div>
 
 <script>
@@ -197,9 +197,12 @@ const sTick = i => tone(392 * Math.pow(2, i / 12), .14, 'triangle', .04);
 const sWin = () => { tone(660, .25, 'sine', .05); tone(990, .35, 'sine', .045, .12); };
 let voice = null, sayText = '';
 function pickVoice(){ try { const v = speechSynthesis.getVoices(); voice = EN ? (v.find(x => /^en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null) : (v.find(x => /^ar[-_]SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null); } catch (e) {} }
-if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } else $('listen').hidden = true;
+// Ahmad (2026-12-01): no voice, the phone's voice is "very robotic". Turn it back on with ?voice=1
+// (or later with real recorded voices). Soft sound effects stay.
+const VOICE = P.get('voice') === '1';
+if (VOICE && 'speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } else $('listen').hidden = true;
 function speak(){
-  if (!('speechSynthesis' in window) || !sayText || AUTO) return;
+  if (!VOICE || !('speechSynthesis' in window) || !sayText || AUTO) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(sayText); u.lang = L('ar-SA', 'en-US'); u.rate = .9; if (voice) u.voice = voice;
@@ -765,7 +768,7 @@ async function skipCount(id, ms, speakIt){
   await sleep(400); return id === run;
 }
 function sayWord(w){
-  if (!('speechSynthesis' in window) || AUTO) return;
+  if (!VOICE || !('speechSynthesis' in window) || AUTO) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = L('ar-SA', 'en-US'); u.rate = 1; if (voice) u.voice = voice; speechSynthesis.speak(u); } catch (e) {}
 }
 // "how many pieces now?" — the child answers; the game only counts to check or to help
