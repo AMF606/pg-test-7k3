@@ -148,7 +148,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   <div id="startBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"></div>
  </div>
  <div class="over" id="end" hidden></div>
- <div class="ver">Bakery 0.12</div>
+ <div class="ver">Bakery 0.13</div>
 </div>
 
 <script>
@@ -888,11 +888,29 @@ function preEnd(){
   e.append(el('p', '', L('صرت تعدّ بالاثنين:', 'Now you count by twos:')), row1);
   e.append(el('p', '', L('اسأل أحداً في بيتك: ٣ بطّات، لكل بطّة قطعتان. كم قطعة؟', 'Ask someone at home: 3 ducks, 2 cookies each. How many cookies?')));
   const row = el('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
-  row.append(button(L('العب مرة أخرى', 'Play again'), 'go', () => { e.hidden = true; preStart(); }));
+  row.append(button(L('المستوى الثاني: الضرب ×', 'Level 2: times ×'), 'go', () => { e.hidden = true; bridgeX(); }),
+             button(L('العب مرة أخرى', 'Play again'), 'minor', () => { e.hidden = true; preStart(); }));
   e.append(row); e.hidden = false;
   for (let i = 0; i < 26; i++) { const c = cookieImg(); c.className = 'crumb'; c.style.left = Math.random() * 100 + '%'; c.style.animationDuration = (2.2 + Math.random() * 2) + 's'; c.style.animationDelay = Math.random() + 's'; $('app').append(c); setTimeout(() => c.remove(), 5000); }
   sWin();
   say(L('أحسنت! صرت تعدّ بالاثنين. اسأل أحداً في بيتك: ثلاث بطّات، لكل بطّة قطعتان. كم قطعة؟', 'Well done! Now you count by twos. Ask someone at home: 3 ducks, 2 cookies each. How many cookies?'));
+}
+// bridge to level 2: the same ducks the child just fed, then the same thing written with ×
+function startX(){ PRE = false; STEPS = ['learn', 'guided', 'fix', 'recall']; if (T.understood) recall(true); else simpleLearn(); }
+async function bridgeX(){
+  reset(); PRE = false; STEPS = ['learn', 'guided', 'fix', 'recall']; mode = 'bridge'; stepNo = 0; dots(); clearBottom(); card(null);
+  cells = [0, 0, 0].map(() => box(S, { cust: true })); draw();
+  const id = run;
+  say(L('٣ بطّات، لكل بطّة قطعتان.', '3 ducks, 2 cookies each.'));
+  await sleep(1600); if (id !== run) return;
+  if (!await skipCount(id, 700, false)) return;
+  say(L('عندنا ٦ قطع.', 'We have 6 cookies.'));
+  await sleep(1500); if (id !== run) return;
+  card(3, 6); legend(); nod();
+  say(L('نكتبها هكذا:', 'We write it like this:'), L('٣ مرّات ٢ تساوي ٦', '3 times 2 is 6'));
+  await sleep(1200); if (id !== run) return;
+  $('bottom').replaceChildren(button(L('هيا نلعب', 'Let\'s play'), 'go ready', () => startX()));
+  setTimeout(() => pointAt(document.querySelector('#bottom .btn')), 300);
 }
 // idle help: after about 7 seconds with no touch, say the sentence again and move the hand
 let lastTouch = Date.now();
@@ -916,16 +934,18 @@ function startScreen(){
   $('start').querySelector('p').textContent = L('نعطي كل بطّة قطعتين، ونعدّ بالاثنين.', 'We give each duck 2 cookies, and we count by twos.');
   if (EN) { $('start').querySelector('h1').textContent = 'The Duck Bakery'; document.title = 'The Duck Bakery'; }
   b.append(button(L('ابدأ', 'Start'), 'go', go(preStart)));
-  // the × level is for older children (8–9): a grown-up presses the small duck for 3 seconds
+  // after level 1 is finished once, level 2 (×) shows on the start screen too
+  if (store.pre && store.pre.plays > 0) b.append(button(L('المستوى الثاني: الضرب ×', 'Level 2: times ×'), 'minor', go(bridgeX)));
+  // grown-ups can still open the × level directly: press the duck for 3 seconds
   const gate = $('start').querySelector('.bigduck'); let timer = null;
-  const openX = go(() => { PRE = false; STEPS = ['learn', 'guided', 'fix', 'recall']; if (T.understood) recall(true); else simpleLearn(); });
+  const openX = go(startX);
   gate.style.pointerEvents = 'auto';
   gate.addEventListener('pointerdown', () => { timer = setTimeout(openX, 3000); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => gate.addEventListener(ev, () => clearTimeout(timer)));
 }
 startScreen();
 window.addEventListener('resize', () => { if (cells.length) draw(); });
-window.NG = { state: () => ({ mode, cells: cells.map(c => c.n), hand, basket, stepDone, queue: queue.slice() }), store: () => T, go: { guided, fix, predict, share, cafe, trick, recall, finish, preStart, preCount, preMany: () => { preQ = [2, 3]; preMany(); }, preShare } };
+window.NG = { state: () => ({ mode, cells: cells.map(c => c.n), hand, basket, stepDone, queue: queue.slice() }), store: () => T, go: { guided, fix, predict, share, cafe, trick, recall, finish, preStart, preCount, preMany: () => { preQ = [2, 3]; preMany(); }, preShare, preEnd, bridgeX } };
 })();
 </script>
 </body>
